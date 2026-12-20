@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>การเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย (Simple Harmonic Motion)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--ink:#e8e4da;--mut:#9a9588;--line:#343840;--rust:#e0704f;--blue:#6f9be8;--grn:#5fb98a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) linear-gradient(155deg,#12141a 0%,#171a2a 55%,#22192a 100%) fixed;color:var(--ink);font:17.5px/1.65 'Sarabun',system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.sv{width:100%;max-width:560px;display:block;margin:12px 0 4px;background:linear-gradient(180deg,#1b1f2b,#1a1822);border:1px solid var(--line);border-radius:4px;font-family:'Sarabun',system-ui,sans-serif}
+.sv text{fill:var(--mut);font-size:15px}body.mob .sv text{font-size:17px}.sv .t2{fill:var(--ink)}.sv .tr{fill:var(--rust);font-weight:600}.sv .tb{fill:#6f9be8}
+.sv .ln{stroke:var(--mut);fill:none;stroke-width:1.5}.sv .dsh{stroke:#8f8b7e;stroke-width:1.3;stroke-dasharray:5 4;fill:none}
+.sv .gd{stroke:#5b5f68;stroke-width:2}.sv .blk{fill:#5a4e3a;stroke:#d9d3c4;stroke-width:2}.sv .gh{fill:none;stroke:#8f8b7e;stroke-width:1.3;stroke-dasharray:4 4}
+.sv .ar{stroke:var(--rust);stroke-width:2.5;fill:none}.sv .wv{stroke:#6f9be8;stroke-width:2.5;fill:none}.sv .bk{stroke:var(--rust);stroke-width:2;fill:none}
+.sv .sp{stroke:#d9d3c4;stroke-width:2.5;fill:none}.sv .dot{fill:var(--rust)}.sv .dot2{fill:#6f9be8}
+#intro{max-width:760px}
+#intro h3{font-family:'Sarabun',system-ui,sans-serif;font-size:21px;font-weight:700;margin:34px 0 6px;display:flex;gap:10px;align-items:baseline}
+#intro h3 i{font-style:normal;font-size:16px;font-weight:700;background:linear-gradient(90deg,#e0704f,#c08bf0);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
+#intro h3:first-child{margin-top:8px}
+#intro p{margin:6px 0}
+#intro .fm{font-size:1.25em;margin:8px 0;overflow-x:auto}
+#intro .bx{border-left:3px solid var(--rust);padding:6px 14px;margin:12px 0;color:var(--mut)}
+#intro ul{margin:6px 0;padding-left:22px}#intro li{margin:3px 0}
+#intro .go{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#intro .go button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 16px;font:inherit;font-size:16px;cursor:pointer}
+#intro .go button:hover{border-color:var(--rust);color:var(--rust)}
+
+.ms{margin:14px 0 6px}.ms canvas{width:100%;height:400px;display:block;background:linear-gradient(180deg,#1b1f2b,#1a1822);border:1px solid var(--line);border-radius:4px;touch-action:pan-y}
+.ms .rdr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ms .rd{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--mut);font-size:15.5px}.ms .rd b{color:var(--ink);font-weight:700}
+.ms .bts{display:flex;gap:6px}.ms .bt{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:2px 12px;font:inherit;font-size:14px;cursor:pointer}
+.ms .cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px 24px;margin-top:8px}
+.ms .cs .row{display:flex;justify-content:space-between;gap:8px;font-size:15.5px}.ms .cs output{font-weight:600;color:var(--rust);white-space:nowrap}
+.ms .cs input{width:100%;accent-color:var(--rust);height:28px}
+#intro .tip{color:var(--mut);font-size:15.5px;border-left:3px solid var(--line);padding-left:12px;margin:8px 0 0}
+.en{font-size:.72em;font-weight:600}.cr{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:8px}
+.card{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:18px 18px 16px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#202432,#1b1924);display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--rust);transform:translateY(-2px)}
+.card svg{width:100%;height:84px;margin-bottom:6px;background:#161821;border-radius:5px}
+.card i{position:absolute;top:26px;left:28px;font-style:normal;font-weight:700;font-size:14px;color:var(--mut)}
+.card b{font-size:21px;line-height:1.3}.card span{color:var(--mut);font-size:15.5px;line-height:1.5;flex:1}
+.card em{font-style:normal;font-weight:600;font-size:15px;background:linear-gradient(90deg,#e0704f,#c08bf0);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:6px;align-self:flex-start;text-decoration:underline;text-decoration-color:#e0704f;text-underline-offset:4px;text-decoration-thickness:1.5px}
+#nav{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#nav h2{font-size:22px}#nav .bt{font-size:15px;padding:4px 14px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;font-family:inherit;cursor:pointer}#nav .bt:hover{border-color:var(--rust);color:var(--rust)}
+
+.card svg{overflow:hidden}
+
+#mode{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:10px;font-size:14px;color:var(--mut)}
+#mode button{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:2px 12px;font:inherit;font-size:14px;cursor:pointer}
+#mode button.on{color:var(--ink);border-color:var(--rust)}
+body.fmob .wrap{max-width:480px}body.fdesk .wrap{min-width:960px}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+h1,h2{font-family:'Sarabun',system-ui,sans-serif;font-weight:700;margin:0}
+h1{font-size:28px;line-height:1.35;margin-bottom:20px;background:linear-gradient(90deg,#f0a07a,#e0704f 45%,#c08bf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:20px;margin-bottom:6px}
+.sub{color:var(--mut);margin:6px 0 20px;max-width:620px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:6px 0;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:transparent;border-image:linear-gradient(90deg,#e0704f,#c08bf0) 1}
+.simwrap{position:relative}
+.cv{position:relative}
+#sim{width:100%;height:530px;display:block;background:linear-gradient(180deg,#1b1f2b,#1a1822);border:1px solid var(--line);border-radius:4px;touch-action:pan-y}
+.rbtns{position:absolute;bottom:12px;left:14px;display:flex;gap:12px;pointer-events:none}
+.rb{pointer-events:auto;width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:0;cursor:pointer}
+.rb.rs{background:linear-gradient(135deg,#f08a5f,#c0507a);border-color:transparent}
+.rb:active{transform:scale(.94)}
+.rb svg{width:22px;height:22px}
+.panel{position:absolute;top:12px;right:12px;width:248px;background:linear-gradient(180deg,rgba(32,36,50,.96),rgba(27,25,36,.96));border:1px solid var(--line);border-radius:6px;padding:12px 14px 10px}
+.panel .ctl{margin-bottom:10px}.panel .ctl .row{font-size:15.5px}.panel .ctl .ends{font-size:12px;margin-top:-4px}.panel input[type=range]{height:24px}
+#tf{display:flex;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}#tf>div{flex:1;display:flex;flex-direction:column;line-height:1.3}#tf span{font-size:13px;color:var(--mut)}#tf b{font-size:17px;font-weight:700}
+.panel .chk{font-size:15px;line-height:1.4;margin:4px 0 10px}
+#cap{margin-top:10px;min-height:32px;border-left:3px solid var(--rust);padding:2px 0 2px 12px;min-height:30px}
+.ctl{margin-bottom:14px}
+.ctl .row{display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-weight:600;color:var(--rust);white-space:nowrap}
+.ctl .ends{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.ctl input[type=range]{width:100%;accent-color:var(--rust)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0 14px;cursor:pointer}
+.chk input{margin-top:7px;accent-color:var(--rust)}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pre button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:2px 10px;font:inherit;font-size:14px;cursor:pointer}
+.pre button.on{border-color:var(--rust);color:var(--rust);font-weight:600}
+.rst{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 1px}.fr>span:last-child{padding:1px 4px 0}.rt{display:inline-flex;align-items:stretch;vertical-align:middle}.rd{font-size:1.5em;line-height:1;align-self:center;margin-right:-1px}.ov{border-top:1.5px solid currentColor;padding:2px 3px 0}
+.katex-display{text-align:left;margin:.3em 0}.katex-display>.katex{text-align:left}
+.sec{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+canvas#g{width:100%;height:210px;display:block;background:linear-gradient(180deg,#1b1f2b,#1a1822);border:1px solid var(--line);border-radius:4px}
+input[type=range]{height:30px}
+body.mob .wrap{padding:16px 14px 48px}
+body.mob h1{font-size:21px;margin-bottom:14px}
+body.mob .tabs{gap:0}
+body.mob .tabs button{flex:1;padding:10px 0;font-size:17px}
+body.mob #sim{height:330px}
+body.mob .rbtns{left:10px;bottom:10px}
+body.mob .rb{width:44px;height:44px}
+body.mob .panel{position:static;width:auto;margin-top:12px;padding:14px 14px 8px;background:var(--panel)}
+body.mob #cap{margin-top:8px;font-size:16px;min-height:56px;line-height:1.5}
+body.mob canvas#g{height:190px}
+body.mob .sec{margin-top:22px}
+body.mob .pre button{padding:6px 12px}
+body.mob .rst{padding:8px 0}
+@media (min-height:700px){body.mob .stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:0 0 6px}
+body.mob #sim{height:clamp(260px,38vh,330px)}}
+</style>
+
+<div class="wrap">
+  <div id="mode">แสดงผล <button data-m="auto" class="on">อัตโนมัติ</button><button data-m="mob">มือถือ</button><button data-m="desk">คอม</button></div>
+  <h1>การเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย<br><span class="en">(Simple Harmonic Motion)</span></h1>
+  <div id="home">
+    <div class="cards">
+      <button class="card" data-go="intro"><svg viewBox="0 0 200 70" aria-hidden="true"><line x1="10" y1="35" x2="190" y2="35" stroke="#5b5f68" stroke-dasharray="4 4"/><polyline class="aw" points="10.0,35.0 12.0,32.2 14.0,29.5 16.0,26.9 18.0,24.4 20.0,22.1 22.0,20.1 24.0,18.4 26.0,17.0 28.0,16.0 30.0,15.3 32.0,15.0 34.0,15.1 36.0,15.6 38.0,16.5 40.0,17.7 42.0,19.2 44.0,21.1 46.0,23.2 48.0,25.6 50.0,28.2 52.0,30.8 54.0,33.6 56.0,36.4 58.0,39.2 60.0,41.8 62.0,44.4 64.0,46.8 66.0,48.9 68.0,50.8 70.0,52.3 72.0,53.5 74.0,54.4 76.0,54.9 78.0,55.0 80.0,54.7 82.0,54.0 84.0,53.0 86.0,51.6 88.0,49.9 90.0,47.9 92.0,45.6 94.0,43.1 96.0,40.5 98.0,37.8 100.0,35.0 102.0,32.2 104.0,29.5 106.0,26.9 108.0,24.4 110.0,22.1 112.0,20.1 114.0,18.4 116.0,17.0 118.0,16.0 120.0,15.3 122.0,15.0 124.0,15.1 126.0,15.6 128.0,16.5 130.0,17.7 132.0,19.2 134.0,21.1 136.0,23.2 138.0,25.6 140.0,28.2 142.0,30.8 144.0,33.6 146.0,36.4 148.0,39.2 150.0,41.8 152.0,44.4 154.0,46.8 156.0,48.9 158.0,50.8 160.0,52.3 162.0,53.5 164.0,54.4 166.0,54.9 168.0,55.0 170.0,54.7 172.0,54.0 174.0,53.0 176.0,51.6 178.0,49.9 180.0,47.9 182.0,45.6 184.0,43.1 186.0,40.5 188.0,37.8 190.0,35.0" fill="none" stroke="#6f9be8" stroke-width="3"/></svg><i>1</i><b>พื้นฐาน</b><span>ความหมาย จุดสมดุล แอมพลิจูด คาบ ความถี่ และอัตราเร็วเชิงมุม</span><em>คลิกเพื่อเข้า</em></button>
+      <button class="card" data-go="spring"><svg viewBox="0 0 200 70" aria-hidden="true"><rect x="8" y="14" width="6" height="48" fill="#8f8b7e"/><path d="M12 38 H24 L30 24 L39 52 L48 24 L57 52 L66 24 L75 52 L84 24 L93 52 L106 38 H118" fill="none" stroke="#d9d3c4" stroke-width="3" stroke-linejoin="round" class="as"/><rect class="ab" x="118" y="22" width="40" height="32" rx="5" fill="#5a4e3a" stroke="#d9d3c4" stroke-width="2.5"/></svg><i>2</i><b>สปริง–มวล</b><span>ปรับน้ำหนักและความแข็งสปริง ดูพลังงานและกราฟตำแหน่ง</span><em>คลิกเพื่อเข้า</em></button>
+      <button class="card" data-go="pend"><svg viewBox="0 0 200 70" aria-hidden="true"><line x1="70" y1="6" x2="130" y2="6" stroke="#8f8b7e" stroke-width="4"/><line x1="100" y1="6" x2="100" y2="66" stroke="#5b5f68" stroke-dasharray="4 4"/><g class="ap"><line x1="100" y1="6" x2="132" y2="50" stroke="#d9d3c4" stroke-width="2.5"/><circle cx="132" cy="54" r="10" fill="#5a4e3a" stroke="#d9d3c4" stroke-width="2.5"/></g></svg><i>3</i><b>ลูกตุ้ม</b><span>ปรับความยาวเชือก มุมที่ปล่อย และแรงโน้มถ่วงของแต่ละดาว</span><em>คลิกเพื่อเข้า</em></button>
+    </div>
+  </div>
+  <div id="nav" style="display:none"><button class="bt back" id="back">← หมวดหมู่</button><h2 id="pt"></h2></div>
+
+
+  <div id="intro">
+    <div class="ms" id="sb"></div>
+  </div>
+
+  <div id="simpart">
+  <div class="simwrap">
+    <div class="stage">
+      <div class="cv"><canvas id="sim"></canvas>
+        <div class="rbtns">
+          <button id="play" class="rb" aria-label="หยุด"></button>
+          <button id="reset" class="rb rs" aria-label="เริ่มใหม่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 3.5V9h-5.5"/></svg></button>
+        </div>
+      </div>
+      <div id="cap"></div>
+    </div>
+    <div class="panel"><div id="tf"><div><span>คาบ T</span><b id="vT"></b></div><div><span>ความถี่ f</span><b id="vF"></b></div></div><div id="controls"></div></div>
+  </div>
+
+  
+
+  <div class="sec">
+    <h2 style="margin-bottom:10px">กราฟ: ตำแหน่งตามเวลา</h2>
+    <canvas id="g"></canvas>
+  </div>
+
+  <div class="sec">
+    <h2>สูตร</h2>
+    <div id="formula" style="font-size:1.3em;margin:6px 0 0;overflow-x:auto"></div>
+    <div id="formula2" style="font-size:1.3em;margin:0 0 4px;overflow-x:auto"></div>
+    <p class="sub" id="fnote" style="margin:0"></p>
+  </div>
+  </div>
+  <footer class="cr">จัดทำโดย Sorawit Phiree<br>ครูผู้สอน นายฤทธิพันธ์ พรมชาติ<br>สื่อประกอบการเรียนรู้รายวิชาฟิสิกส์</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const D={spring:{m:1,k:20,x0:.6,fric:false},pend:{L:1,g:9.81,th0:30,fric:false}};
+const P={spring:{...D.spring},pend:{...D.pend}};
+let force=null;const isMob=()=>force?force==='mob':matchMedia('(max-width:820px)').matches,wide=()=>!isMob();
+function applyMode(){const b=document.body.classList;b.toggle('mob',isMob());b.toggle('fmob',force==='mob');b.toggle('fdesk',force==='desk');document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x.dataset.m===(force||'auto')))}
+addEventListener('resize',applyMode);
+const f2=(v,d=2)=>(Math.abs(v)<5e-13?0:v).toFixed(d);
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return{c,W:r.width,H:r.height}}
+function rk4(f,y,h){const a=(u,k,s)=>u.map((v,i)=>v+k[i]*s),k1=f(y),k2=f(a(y,k1,h/2)),k3=f(a(y,k2,h/2)),k4=f(a(y,k3,h));return y.map((v,i)=>v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))}
+function arrow(c,x1,y1,x2,y2,col,lab){const dx=x2-x1,dy=y2-y1;if(Math.hypot(dx,dy)<5)return;const a=Math.atan2(dy,dx);const hl=Math.min(18,Math.hypot(dx,dy)*.6),ca=Math.cos(a),sa=Math.sin(a);c.strokeStyle=c.fillStyle=col;c.lineWidth=3;c.lineCap='butt';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ca*hl*.7,y2-sa*hl*.7);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-hl*Math.cos(a-.36),y2-hl*Math.sin(a-.36));c.lineTo(x2-hl*Math.cos(a+.36),y2-hl*Math.sin(a+.36));c.closePath();c.fill();
+  const L=Math.hypot(dx,dy);if(lab&&L>=30){const ux=dx/L,uy=dy/L,h=Math.abs(ux)<.3;c.font='600 14px Sarabun';c.textAlign=h?'center':ux>0?'left':'right';c.fillText(lab,x2+ux*12,y2+uy*12+(h?(uy>0?14:-4):5));c.textAlign='left'}}
+function springPath(c,x0,y0,x1,y1,coils=12,amp=12){const L=Math.hypot(x1-x0,y1-y0);if(L<1)return;const ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,e=Math.min(12,L*.15),b=L-2*e;
+  c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+ux*e,y0+uy*e);for(let i=0;i<coils*2;i++){const t=(i+.5)/(coils*2),s=(i%2?1:-1)*amp;c.lineTo(x0+ux*(e+b*t)+nx*s,y0+uy*(e+b*t)+ny*s)}c.lineTo(x1-ux*e,y1-uy*e);c.lineTo(x1,y1);c.stroke()}
+function hatch(c,x,y,w,h){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.strokeStyle='#3a3e46';c.lineWidth=1;for(let i=-h;i<w+h;i+=8){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+h,y);c.stroke()}c.restore()}
+function agm(a,b){for(let i=0;i<25;i++)[a,b]=[(a+b)/2,Math.sqrt(a*b)];return a}
+function energyBar(c,W,q,E0,decay){const x=12,w=W-24,y=14,h=16;E0=Math.max(E0,1e-9);const ke=clamp(q.KE/E0,0,1)*w,pe=clamp(q.PE/E0,0,1)*w;
+  c.fillStyle='#2a2e36';c.beginPath();c.roundRect(x,y,w,h,3);c.fill();c.save();c.beginPath();c.roundRect(x,y,w,h,3);c.clip();
+  {let g1=c.createLinearGradient(x,0,x+Math.max(ke,1),0);g1.addColorStop(0,'#3f9a74');g1.addColorStop(1,'#8be0b0');c.fillStyle=g1;c.fillRect(x,y,ke,h);let g2=c.createLinearGradient(x+ke,0,x+ke+Math.max(pe,1),0);g2.addColorStop(0,'#5b82e0');g2.addColorStop(1,'#a58cf0');c.fillStyle=g2;c.fillRect(x+ke,y,pe,h)}c.restore();
+  c.font='13px Sarabun';const lg=[['#5fb98a','พลังงานกำลังเคลื่อนที่'],['#6f9be8','พลังงานที่สะสมไว้ (ถูกยืดหรือยกสูง)']];if(decay)lg.push(['#5b5f68','หายไปเป็นความร้อน']);
+  let lx=x,ly=y+26;lg.forEach(([col,t])=>{const tw=c.measureText(t).width+34;if(lx>x&&lx+tw>x+w){lx=x;ly+=20}c.fillStyle=col;c.fillRect(lx,ly,10,10);c.fillStyle='#9a9588';c.fillText(t,lx+15,ly+10);lx+=tw})}
+function cap(q,dragging,E0){if(dragging)return'กำลังลาก: ปล่อยเพื่อให้เริ่มแกว่ง';
+  const r=q.E>1e-9?q.PE/q.E:0;
+  if(q.E<E0*.003)return'หยุดนิ่งแล้ว: พลังงานทั้งหมดกลายเป็นความร้อนจากแรงเสียดทาน';
+  if(r>.93)return'ไกลสุดจากจุดกลาง: หยุดนิ่งชั่วขณะ แรงดึงกลับแรงสุด พลังงานถูกสะสมไว้เต็มที่';
+  if(r<.07)return'ผ่านจุดกลาง: เร็วสุด ตรงนี้ไม่มีแรงดึงกลับ แต่วัตถุยังพุ่งต่อไปด้วยความเฉื่อย';
+  return q.xv<0?'กำลังถูกดึงกลับเข้าหาจุดกลาง: ยิ่งใกล้ยิ่งเร็วขึ้น':'กำลังแล่นออกจากจุดกลาง: ยิ่งไกลยิ่งช้าลง เพราะถูกดึงรั้งไว้'}
+
+const spring={id:'spring',
+  controls:[
+   {id:'m',label:'น้ำหนักก้อนมวล',min:.25,max:5,step:.25,unit:'kg',a:'เบา',b:'หนัก'},
+   {id:'k',label:'ความแข็งของสปริง',min:5,max:100,step:5,unit:'N/m',a:'นิ่ม',b:'แข็ง'},
+   {id:'x0',label:'ดึงออกไปไกลแค่ไหน',min:.1,max:1,step:.05,unit:'m',a:'นิดเดียว',b:'ไกล',abs:1},
+   {id:'fric',type:'check',label:'เปิดแรงเสียดทาน เพื่อให้ค่อยๆ หยุด'}],
+  tx:'T=2\\pi\\sqrt{\\frac{m}{k}}',tx2:'f=\\frac{1}{T}=\\frac{1}{2\\pi}\\sqrt{\\frac{k}{m}}',tex:'T = 2π <span class="rt"><span class="rd">√</span><span class="ov"><span class="fr"><span>m</span><span>k</span></span></span></span>',note:'T คือเวลาต่อ 1 รอบ (วินาที) f คือความถี่ จำนวนรอบต่อ 1 วินาที (เฮิรตซ์ Hz) m คือมวล k คือความแข็งของสปริง ยิ่งมวลมากยิ่งช้า ยิ่งสปริงแข็งยิ่งเร็ว และไม่ขึ้นกับระยะที่ดึง',
+  gcap:'เส้นขึ้นคือก้อนมวลอยู่ทางขวา เส้นลงคือทางซ้าย เส้นกลางคือจุดกลาง วัตถุแกว่งซ้าย–ขวา เส้นกราฟก็ขึ้น–ลงเป็นคลื่น',
+  T(p){return TAU*Math.sqrt(p.m/p.k)},
+  reset(){const p=P.spring;this.s=[p.x0,0];this.Hr=Math.max(Math.abs(p.x0)*1.15,.3);this.E0=.5*p.k*p.x0**2;this.yr=this.Hr;this.Wt=clamp(4.2*this.T(p),4,30)},
+  step(h){const p=P.spring,b=p.fric?2*.08*Math.sqrt(p.k*p.m):0;this.s=rk4(([x,v])=>[v,(-p.k*x-b*v)/p.m],this.s,h)},
+  q(){const p=P.spring,[x,v]=this.s,KE=.5*p.m*v*v,PE=.5*p.k*x*x;return{y:x,KE,PE,E:KE+PE,xv:x*v}},
+  draw(t,drg){const{c,W:Wf,H}=fit($('#sim')),W=wide()?Wf-268:Wf,p=P.spring,[x]=this.s,q=this.q(),bw=44+p.m*8,bh=34+p.m*5,xe=W/2+20,s=(W/2-110)/this.Hr,cx=xe+x*s,cy=H*(wide()?.64:.56),fl=cy+bh/2;this.geo={xe,s,cx,cy,bw,bh};c.clearRect(0,0,Wf,H);
+    energyBar(c,W,q,this.E0,p.fric);
+    hatch(c,0,fl,Wf,16);c.strokeStyle='#8f8b7e';c.lineWidth=2;c.beginPath();c.moveTo(0,fl);c.lineTo(Wf,fl);c.stroke();
+    c.fillStyle='#8f8b7e';c.fillRect(12,cy-60,8,fl-cy+60);hatch(c,0,cy-60,12,fl-cy+60);
+    c.setLineDash([5,5]);c.strokeStyle='#8f8b7e';c.lineWidth=1.3;c.beginPath();c.moveTo(xe,cy-90);c.lineTo(xe,fl+14);c.stroke();c.setLineDash([]);
+    c.fillStyle='#8f8b7e';c.font='13px Sarabun';c.textAlign='center';c.fillText('จุดกลาง',xe,cy-96);c.textAlign='left';
+    const sx=xe+p.x0*s;c.setLineDash([4,4]);c.strokeStyle='#6d717a';c.lineWidth=1.3;c.beginPath();c.roundRect(sx-bw/2,cy-bh/2,bw,bh,6);c.stroke();c.setLineDash([]);
+    if(Math.abs(sx-xe)>75){c.fillStyle='#8f8b7e';c.font='13px Sarabun';c.textAlign='center';c.fillText('จุดที่ปล่อย',sx,cy-bh/2-8);c.textAlign='left'}
+    c.strokeStyle='#d9d3c4';c.lineWidth=3;springPath(c,20,cy,cx-bw/2,cy);
+    c.fillStyle='#5a4e3a';c.strokeStyle='#d9d3c4';c.lineWidth=2;c.beginPath();c.roundRect(cx-bw/2,cy-bh/2,bw,bh,6);c.fill();c.stroke();
+    c.fillStyle='#e8e4da';c.font='600 13px Sarabun';c.textAlign='center';c.fillText(f2(p.m,2).replace(/\.?0+$/,'')+' kg',cx,cy+5);c.textAlign='left';
+    {const[,v]=this.s,b=p.fric?2*.08*Math.sqrt(p.k*p.m):0,a=(-p.k*x-b*v)/p.m,vm=Math.abs(p.x0)*Math.sqrt(p.k/p.m)||1,am=Math.abs(p.x0)*p.k/p.m||1;
+     const lv=clamp(v/vm*80,-(cx-80),W-cx-80);arrow(c,cx,cy-bh/2-20,cx+lv,cy-bh/2-20,'#6f9be8','ความเร็ว v');
+     arrow(c,cx,cy+bh/2+28,cx-x/this.Hr*80,cy+bh/2+28,'#e0704f','แรงดึงกลับ');
+     arrow(c,cx,cy+bh/2+54,cx+a/am*80,cy+bh/2+54,'#5fb98a','ความเร่ง a')}
+    c.fillStyle='#9a9588';c.font='14px Sarabun';c.textAlign='right';c.fillText('รอบที่ '+(Math.floor(t/this.T(p))+1),W-14,H-16);c.textAlign='left'},
+  hit(x,y){const g=this.geo;return g&&Math.abs(x-g.cx)<g.bw/2+26&&Math.abs(y-g.cy)<g.bh/2+46},
+  drag(px){const p=P.spring,x=(px-this.geo.xe)/this.geo.s;let v=clamp(Math.round(x*20)/20,-1,1);if(Math.abs(v)<.1)v=v<0?-.1:.1;p.x0=v}
+};
+
+const pend={id:'pend',
+  controls:[
+   {id:'L',label:'ความยาวเชือก',min:.25,max:2,step:.25,unit:'m',a:'สั้น',b:'ยาว'},
+   {id:'th0',label:'ดึงออกไปกี่องศา',min:5,max:90,step:5,unit:'°',a:'นิดเดียว',b:'มาก',abs:1},
+   {id:'g',label:'อยู่บนดาวไหน (แรงดึงดูด)',type:'planets',pre:[['โลก',9.81],['ดวงจันทร์',1.62],['ดาวพฤหัส',24.79]]},
+   {id:'fric',type:'check',label:'เปิดแรงต้านอากาศ เพื่อให้ค่อยๆ หยุด'}],
+  tx:'T=2\\pi\\sqrt{\\frac{L}{g}}',tx2:'f=\\frac{1}{T}=\\frac{1}{2\\pi}\\sqrt{\\frac{g}{L}}',tex:'T = 2π <span class="rt"><span class="rd">√</span><span class="ov"><span class="fr"><span>L</span><span>g</span></span></span></span>',note:'T คือเวลาต่อ 1 รอบ (วินาที) f คือความถี่ จำนวนรอบต่อ 1 วินาที (เฮิรตซ์ Hz) L คือความยาวเชือก g คือแรงดึงดูดของดาว ยิ่งเชือกยาวยิ่งช้า ยิ่งแรงดึงดูดมากยิ่งเร็ว ไม่ขึ้นกับน้ำหนักลูกตุ้ม สูตรนี้ใช้ได้เมื่อมุมไม่กว้างมาก',
+  gcap:'เส้นขึ้นคือลูกตุ้มแกว่งไปทางขวา เส้นลงคือไปทางซ้าย เส้นกลางคือตรงจุดต่ำสุด',
+  T(p){const th=Math.abs(p.th0)*Math.PI/180;return TAU*Math.sqrt(p.L/p.g)/agm(1,Math.cos(th/2))},
+  reset(){const p=P.pend,th=p.th0*Math.PI/180;this.s=[th,0];this.E0=p.g*p.L*(1-Math.cos(th));this.yr=Math.max(5,Math.abs(p.th0)*1.15);this.Wt=clamp(4.2*this.T(p),4,30)},
+  step(h){const p=P.pend,b=p.fric?.15:0;this.s=rk4(([t,w])=>[w,-p.g/p.L*Math.sin(t)-b*w],this.s,h)},
+  q(){const p=P.pend,[th,w]=this.s,KE=.5*p.L*p.L*w*w,PE=p.g*p.L*(1-Math.cos(th));return{y:th*180/Math.PI,KE,PE,E:KE+PE,xv:th*w}},
+  draw(t){const{c,W:Wf,H}=fit($('#sim')),W=wide()?Wf-268:Wf,p=P.pend,[th]=this.s,q=this.q(),px=W/2,py=96,s=(H-py-(wide()?66:58))/2,r=18;this.geo={px,py};c.clearRect(0,0,Wf,H);
+    energyBar(c,W,q,this.E0,p.fric);
+    c.fillStyle='#8f8b7e';c.fillRect(px-70,py-6,140,6);hatch(c,px-70,py-16,140,10);
+    c.setLineDash([5,5]);c.lineWidth=1.3;c.strokeStyle='#8f8b7e';c.beginPath();c.moveTo(px,py);c.lineTo(px,py+p.L*s+14);c.stroke();
+    const t0=p.th0*Math.PI/180;c.strokeStyle='#6d717a';c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.sin(t0)*p.L*s,py+Math.cos(t0)*p.L*s);c.stroke();c.setLineDash([]);
+    if(Math.abs(t0)>.2){c.fillStyle='#8f8b7e';c.font='13px Sarabun';c.textAlign=t0>0?'left':'right';c.fillText('จุดที่ปล่อย',px+Math.sin(t0)*p.L*s+(t0>0?8:-8),py+Math.cos(t0)*p.L*s+4);c.textAlign='left'}
+    const bx=px+Math.sin(th)*p.L*s,by=py+Math.cos(th)*p.L*s;this.geo.bx=bx;this.geo.by=by;
+    c.strokeStyle='#d9d3c4';c.lineWidth=3;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke();
+    {const mx=(px+bx)/2,my=(py+by)/2,right=th<=0;c.fillStyle='#9a9588';c.font='14px Sarabun';c.textAlign=right?'left':'right';c.fillText('ยาว '+f2(p.L,2)+' m',mx+(right?12:-12),my);c.textAlign='left'}
+    c.fillStyle='#5a4e3a';c.strokeStyle='#d9d3c4';c.lineWidth=2;c.beginPath();c.arc(bx,by,r,0,TAU);c.fill();c.stroke();
+    const sn=Math.sin(th),cs=Math.cos(th),w=this.s[1],b=p.fric?.15:0,at=-(p.g/p.L)*sn-b*w,vm=Math.sqrt(2*p.g*p.L*(1-Math.cos(p.th0*Math.PI/180)))/p.L||1,am=(p.g/p.L)*Math.max(Math.abs(Math.sin(p.th0*Math.PI/180)),.05);
+    arrow(c,bx-sn*26,by-cs*26,bx-sn*26+w/vm*cs*80,by-cs*26-w/vm*sn*80,'#6f9be8','ความเร็ว v');
+    arrow(c,bx,by,bx-sn*cs*95,by+sn*sn*95,'#e0704f','แรงดึงกลับ');
+    arrow(c,bx+sn*28,by+cs*28,bx+sn*28+at/am*cs*80,by+cs*28-at/am*sn*80,'#5fb98a','ความเร่ง a');
+    c.fillStyle='#9a9588';c.font='14px Sarabun';c.textAlign='right';c.fillText('รอบที่ '+(Math.floor(t/this.T(p))+1),W-14,H-16);c.textAlign='left'},
+  hit(x,y){const g=this.geo;return g&&g.bx!==undefined&&Math.hypot(x-g.bx,y-g.by)<46},
+  drag(x,y){const p=P.pend,g=this.geo;let a=Math.round(Math.atan2(x-g.px,y-g.py)*180/Math.PI/5)*5;a=clamp(a,-90,90);if(Math.abs(a)<5)a=a<0?-5:5;p.th0=a}
+};
+
+const sims={spring,pend};let view='home',inIntro=false,sim=spring,simT=0,acc=0,last=performance.now(),playing=true,dragging=false,hist,syncs={},base={};
+function resetHist(){hist={t:[],y:[]}}
+function resetSim(){sim.reset();simT=0;acc=0;resetHist();push();info()}
+function push(){const q=sim.q();hist.t.push(simT);hist.y.push(q.y);while(hist.t.length>2&&hist.t[0]<simT-sim.Wt-1){hist.t.shift();hist.y.shift()}}
+function setParams(o){Object.assign(P[sim.id],D[sim.id],o);Object.values(syncs).forEach(f=>f());resetSim()}
+function info(){const T=sim.T(P[sim.id]);$('#vT').textContent=f2(T,2)+' วินาที';$('#vF').textContent=f2(1/T,2)+' Hz'}
+function build(){const box=$('#controls');box.innerHTML='';syncs={};const p=P[sim.id];
+  sim.controls.forEach(d=>{
+    if(d.type==='check'){const l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox"><span>'+d.label+'</span>';const i=l.querySelector('input');
+      syncs[d.id]=()=>{i.checked=p[d.id]};syncs[d.id]();i.onchange=()=>{p[d.id]=i.checked;resetSim()};box.append(l);return}
+    const w=document.createElement('div');w.className='ctl';
+    if(d.type==='planets'){w.innerHTML='<div class="row"><span>'+d.label+'</span><output></output></div><div class="pre"></div>';const pr=w.querySelector('.pre'),o=w.querySelector('output'),bs=[];
+      d.pre.forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{p.g=v;syncs.g();resetSim()};pr.append(b);bs.push([b,v])});
+      syncs.g=()=>{bs.forEach(([b,v])=>b.classList.toggle('on',Math.abs(v-p.g)<.01));o.textContent='g = '+f2(p.g,2)};syncs.g();box.append(w);return}
+    w.innerHTML='<div class="row"><span>'+d.label+'</span><output></output></div><input type="range" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'"><div class="ends"><span>'+d.a+'</span><span>'+d.b+'</span></div>';
+    const i=w.querySelector('input'),o=w.querySelector('output'),dec=(String(d.step).split('.')[1]||'').length;
+    syncs[d.id]=()=>{const v=d.abs?Math.abs(p[d.id]):p[d.id];i.value=v;o.textContent=(+v).toFixed(dec)+' '+d.unit};syncs[d.id]();
+    i.oninput=()=>{const v=parseFloat(i.value);p[d.id]=d.abs&&p[d.id]<0?-v:v;syncs[d.id]();resetSim()};box.append(w)});
+  const rb=document.createElement('button');rb.className='rst';rb.textContent='คืนค่าเริ่มต้นทั้งหมด';rb.onclick=()=>setParams({});box.append(rb)}
+function showFormula(){const el=$('#formula');$('#fnote').textContent=sim.note;const e2=$('#formula2');if(window.katex){try{katex.render(sim.tx,el,{displayMode:true,throwOnError:true});katex.render(sim.tx2,e2,{displayMode:true,throwOnError:true});return}catch(e){}}el.innerHTML=sim.tex;e2.textContent='f = 1/T'}
+const fms=[...document.querySelectorAll('#intro .fm')];
+function renderIntro(){fms.forEach(e=>{const t=e.dataset.tex;if(window.katex){try{katex.render(t,e,{displayMode:false,throwOnError:true});return}catch(x){}}e.textContent=e.dataset.alt})}
+const NAMES={intro:'พื้นฐาน',spring:'สปริง–มวล',pend:'ลูกตุ้ม'};
+function setTab(id,fromHash){const home=id==='home',intro=id==='intro';view=id;
+  $('#home').style.display=home?'':'none';$('#nav').style.display=home?'none':'';$('#intro').style.display=intro?'':'none';$('#simpart').style.display=(home||intro)?'none':'';
+  inIntro=intro;if(!home)$('#pt').textContent=NAMES[id];window.scrollTo(0,0);
+  if(!fromHash){try{const h=home?'':id;if(location.hash.slice(1)!==h)location.hash=h}catch(e){}}
+  if(home||intro)return;
+  sim=sims[id];document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.sim===id));
+  build();showFormula();resetSim()}
+
+function drawGraph(){const{c,W,H}=fit($('#g')),L=60,R=10,T=42,B=24,pw=W-L-R,ph=H-T-B,Tp=sim.T(P[sim.id]),yr=sim.yr;c.clearRect(0,0,W,H);
+  const t1=Math.max(simT,sim.Wt),t0=t1-sim.Wt,X=t=>L+(t-t0)/sim.Wt*pw,Y=v=>T+(1-(v+yr)/(2*yr))*ph;
+  c.strokeStyle='#5b5f68';c.lineWidth=1;c.beginPath();c.moveTo(L,Y(0));c.lineTo(W-R,Y(0));c.stroke();
+  c.font='12.5px Sarabun';c.fillStyle='#9a9588';c.textAlign='right';c.fillText('ขวา',L-6,T+10);c.fillText('จุดกลาง',L-6,Y(0)+4);c.fillText('ซ้าย',L-6,H-B-2);c.textAlign='left';
+  let lab=null;c.save();c.beginPath();c.rect(L,0,pw,ph+T);c.clip();c.setLineDash([3,4]);c.strokeStyle='#3a3e46';
+  for(let k=Math.ceil(t0/Tp);k*Tp<=t1;k++){c.beginPath();c.moveTo(X(k*Tp),T);c.lineTo(X(k*Tp),T+ph);c.stroke()}c.setLineDash([]);
+  const k=Math.floor(simT/Tp)-1;if(k>=0&&k*Tp>=t0){const a=X(k*Tp),b=X((k+1)*Tp),y=T-14;c.strokeStyle=c.fillStyle='#e0704f';c.lineWidth=2;c.beginPath();c.moveTo(a,y);c.lineTo(b,y);c.stroke();
+    c.beginPath();c.moveTo(a,y-5);c.lineTo(a,y+5);c.moveTo(b,y-5);c.lineTo(b,y+5);c.stroke();lab={t:'1 รอบ = '+f2(Tp,2)+' วินาที',x:(a+b)/2,y:y-8}}
+  {const lg=c.createLinearGradient(L,0,W-R,0);lg.addColorStop(0,'#6f9be8');lg.addColorStop(1,'#c08bf0');c.strokeStyle=lg}c.lineWidth=2.3;c.beginPath();hist.t.forEach((t,j)=>{const x=X(t),y=Y(hist.y[j]);j?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.restore();
+  if(lab){c.fillStyle='#e0704f';c.font='13px Sarabun';const tw=c.measureText(lab.t).width;c.textAlign='center';c.fillText(lab.t,clamp(lab.x,L+tw/2,W-R-tw/2),lab.y)}
+  c.font='12.5px Sarabun';c.fillStyle='#9a9588';c.textAlign='center';for(let t=Math.ceil(t0);t<=t1;t+=Math.max(1,Math.round(sim.Wt/6))){c.fillText(t+' วิ',X(t),H-6)}c.textAlign='left'}
+
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(view==='home'){requestAnimationFrame(frame);return}
+  if(inIntro){msims.forEach(m=>m.tick(dt));requestAnimationFrame(frame);return}
+  if(playing&&!dragging){acc+=dt;const h=1/480;let n=0;while(acc>=h&&n<300){sim.step(h);simT+=h;acc-=h;n++}if(n)push()}
+  sim.draw(simT,dragging);drawGraph();$('#cap').textContent=cap(sim.q(),dragging,sim.E0);requestAnimationFrame(frame)}
+
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setTab(b.dataset.go));$('#back').onclick=()=>setTab('home');window.addEventListener('hashchange',()=>{const h=location.hash.slice(1),v=NAMES[h]?h:'home';if(v!==view)setTab(v,true)});
+const IP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',IL='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>';
+function pb(){const b=$('#play');b.innerHTML=playing?IP:IL;b.setAttribute('aria-label',playing?'หยุด':'เล่น')}pb();
+$('#play').onclick=()=>{playing=!playing;pb()};$('#reset').onclick=resetSim;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('#play').click()}});
+const cv=$('#sim');function dragAt(e){const r=cv.getBoundingClientRect();sim.drag(e.clientX-r.left,e.clientY-r.top);Object.values(syncs).forEach(f=>f());resetSim()}
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{if(!sim.hit(...at(e)))return;dragging=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';dragAt(e)});
+cv.addEventListener('pointermove',e=>{if(dragging)dragAt(e);else cv.style.cursor=sim.hit(...at(e))?'grab':'default'});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{dragging=false;cv.style.cursor='default'}));
+
+const msims=[];
+function msim(id,cfg){
+  const host=$('#'+id);
+  host.innerHTML='<canvas></canvas><div class="rdr"><div class="rd"></div><div class="bts"><button class="bt pp">หยุด</button><button class="bt rs2">เริ่มใหม่</button></div></div><div class="cs"></div>';
+  const cv=host.querySelector('canvas'),rd=host.querySelector('.rd'),cs=host.querySelector('.cs'),pp=host.querySelector('.pp');
+  const p={};let st=cfg.init(p),run=true,vis=false,lastRd='';
+  cfg.ctl.forEach(d=>{p[d.k]=d.v;const w=document.createElement('div');w.innerHTML='<div class="row"><span>'+d.label+'</span><output></output></div><input type="range" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+d.v+'">';const inp=w.querySelector('input'),out=w.querySelector('output');const upd=()=>{p[d.k]=+inp.value;out.textContent=d.fmt(p[d.k])};inp.addEventListener('input',upd);upd();cs.appendChild(w)});
+  pp.onclick=()=>{run=!run;pp.textContent=run?'หยุด':'เล่นต่อ'};
+  host.querySelector('.rs2').onclick=()=>{st=cfg.init(p)};
+  if(cfg.hit){const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,r.width,r.height]};
+    cv.addEventListener('pointerdown',e=>{const[x,y,W,H]=at(e);if(!cfg.hit(x,y,W,H))return;st.drag=true;cv.setPointerCapture(e.pointerId);cfg.move(st,x,W)});
+    cv.addEventListener('pointermove',e=>{const[x,y,W,H]=at(e);if(st.drag)cfg.move(st,x,W);else cv.style.cursor=cfg.hit(x,y,W,H)?'grab':'default'});
+    ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{st.drag=false}))}
+  new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting}).observe(cv);
+  msims.push({tick(dt){if(!vis)return;if(run)cfg.step(dt,p,st);const{c,W,H}=fit(cv);c.clearRect(0,0,W,H);cfg.draw(c,W,H,p,st);
+    const r=cfg.read(p,st).map(a=>'<span>'+a[0]+' <b>'+a[1]+'</b></span>').join('');if(r!==lastRd){rd.innerHTML=r;lastRd=r}}})}
+const INK='#e8e4da',RUST='#e0704f',BLU='#6f9be8',GRN='#5fb98a',MUT='#9a9588';
+function scene(c,W,H,x,lab){const xe=W*.5,s=W*.36,fl=H*.72,bw=46,bh=38,bx=xe+x*s,cy=fl-bh/2;
+  hatch(c,0,fl,W,14);c.strokeStyle='#8f8b7e';c.lineWidth=2;c.beginPath();c.moveTo(0,fl);c.lineTo(W,fl);c.stroke();
+  c.fillStyle='#8f8b7e';c.fillRect(10,fl-70,7,70);hatch(c,0,fl-70,10,70);
+  c.setLineDash([5,5]);c.lineWidth=1.3;c.beginPath();c.moveTo(xe,fl-96);c.lineTo(xe,fl+14);c.stroke();c.setLineDash([]);
+  c.fillStyle='#8f8b7e';c.font='13px Sarabun';c.textAlign='center';c.fillText('จุดสมดุล (x = 0)',xe,fl-102);c.textAlign='left';
+  c.strokeStyle='#d9d3c4';c.lineWidth=3;springPath(c,17,cy,bx-bw/2,cy);
+  c.fillStyle='#5a4e3a';c.strokeStyle='#d9d3c4';c.lineWidth=2;c.beginPath();c.roundRect(bx-bw/2,cy-bh/2,bw,bh,6);c.fill();c.stroke();
+  c.fillStyle=INK;c.font='600 13px Sarabun';c.textAlign='center';c.fillText(lab||'1 kg',bx,cy+5);c.textAlign='left';
+  return{xe,s,fl,bx,bw,bh,cy}}
+function phys(st,dt,k,b){const n=Math.ceil(dt/.004),h=dt/n;for(let i=0;i<n;i++){st.v+=(-k*st.x-b*st.v)*h;st.x+=st.v*h}}
+const f2s=(v,d=2)=>v.toFixed(d);
+const dragBlock=(W,H,st)=>({hit:(x,y,w,h)=>Math.abs(x-(w*.5+st.x*w*.36))<30&&Math.abs(y-(h*.72-19))<34,move:(st,x,w)=>{st.x=clamp((x-w*.5)/(w*.36),-1,1);st.v=0}});
+
+(()=>{
+msim('sb',{ctl:[{k:'A',label:'แอมพลิจูด A',min:.1,max:1,step:.05,v:.6,fmt:v=>v.toFixed(2)+' m'},{k:'f',label:'ความถี่ f',min:.25,max:2,step:.05,v:.5,fmt:v=>v.toFixed(2)+' Hz'}],
+  init:()=>({t:0}),step(dt,p,st){st.t+=dt},
+  draw(c,W,H,p,st){const T=1/p.f,w=2*Math.PI*p.f,th=w*st.t,x=p.A*Math.cos(th),SH=190,g=scene(c,W,SH,x);
+    c.setLineDash([4,4]);c.strokeStyle='#8f8b7e';c.lineWidth=1.3;[-1,1].forEach(sg=>{c.beginPath();c.roundRect(g.xe+sg*p.A*g.s-g.bw/2,g.cy-g.bh/2,g.bw,g.bh,6);c.stroke()});c.setLineDash([]);
+    const y1=g.fl+30,xl=g.xe-p.A*g.s,xr=g.xe+p.A*g.s;c.strokeStyle=c.fillStyle=RUST;c.lineWidth=2;
+    c.beginPath();c.moveTo(xl,y1);c.lineTo(xr,y1);[xl,g.xe,xr].forEach(q=>{c.moveTo(q,y1-5);c.lineTo(q,y1+5)});c.stroke();
+    c.font='600 14px Sarabun';c.textAlign='center';c.fillText('A',(xl+g.xe)/2,y1-8);c.fillText('A',(xr+g.xe)/2,y1-8);c.textAlign='left';
+    {const v=-p.A*w*Math.sin(th),a=-w*w*x,k=80*(W/380),ty=g.cy-g.bh/2;arrow(c,g.bx,ty-18,g.bx+v/(p.A*w)*k,ty-18,BLU,'ความเร็ว v');arrow(c,g.bx,ty-44,g.bx+a/(p.A*w*w)*k,ty-44,GRN,'ความเร่ง a')}
+    const r=Math.min(72,W*.13),cx=r+26,cy=H-r-18,x0=cx+r+34,win=Math.max(2.6,1.35*T),sp=(W-x0-10)/win,R=r*p.A;
+    c.strokeStyle='#3a3e46';c.lineWidth=1;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+    c.strokeStyle='#5b5f68';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+    const dx=cx+R*Math.sin(th),dy=cy-R*Math.cos(th);
+    c.setLineDash([4,4]);c.strokeStyle='#8f8b7e';c.lineWidth=1.2;c.beginPath();c.moveTo(cx-r-8,cy);c.lineTo(W-8,cy);c.moveTo(cx,cy-r-8);c.lineTo(cx,cy+r+8);c.moveTo(dx,dy);c.lineTo(x0,dy);c.stroke();c.setLineDash([]);
+    c.strokeStyle=RUST;c.lineWidth=2.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(dx,dy);c.stroke();
+    c.lineWidth=2;c.beginPath();c.arc(cx,cy,Math.min(R,r)*.45+4,-Math.PI/2,-Math.PI/2+(th%(2*Math.PI)));c.stroke();
+    c.fillStyle=RUST;c.beginPath();c.arc(dx,dy,6,0,7);c.fill();
+    c.strokeStyle=BLU;c.lineWidth=2.3;c.beginPath();for(let q=0;q<=W-x0-6;q+=2){const y=cy-R*Math.cos(w*(st.t-q/sp));q?c.lineTo(x0+q,y):c.moveTo(x0,y)}c.stroke();
+    c.fillStyle=BLU;c.beginPath();c.arc(x0,dy,6,0,7);c.fill();
+    c.fillStyle=MUT;c.font='13px Sarabun';c.textAlign='right';c.fillText('จุดสมดุล',W-10,cy+16);c.textAlign='left';
+    const q1=(st.t%T)*sp,q2=q1+T*sp;if(q2<=W-x0-8){const by=cy-R-16;c.strokeStyle=c.fillStyle=RUST;c.lineWidth=2;c.beginPath();c.moveTo(x0+q1,by);c.lineTo(x0+q2,by);c.moveTo(x0+q1,by-5);c.lineTo(x0+q1,by+5);c.moveTo(x0+q2,by-5);c.lineTo(x0+q2,by+5);c.stroke();c.font='600 14px Sarabun';c.textAlign='center';c.fillText('คาบ T = '+T.toFixed(2)+' s',(x0+q1+x0+q2)/2,by-8);c.textAlign='left'}},
+  read:(p,st)=>[['A',p.A.toFixed(2)+' m'],['T',(1/p.f).toFixed(2)+' s'],['f',p.f.toFixed(2)+' Hz'],['ω',(2*Math.PI*p.f).toFixed(2)+' rad/s'],['v',(-p.A*2*Math.PI*p.f*Math.sin(2*Math.PI*p.f*st.t)).toFixed(2)+' m/s'],['a',(-Math.pow(2*Math.PI*p.f,2)*p.A*Math.cos(2*Math.PI*p.f*st.t)).toFixed(2)+' m/s²']]});
+})();
+
+(()=>{const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(RM)return;
+const q=(c,s)=>c.querySelector(s),st=[...document.querySelectorAll('.card')].map(c=>({c,on:false,env:0,ph:0,t:0,aw:q(c,'.aw'),as:q(c,'.as'),ab:q(c,'.ab'),ap:q(c,'.ap')}));
+let run=false,lt=0;
+function render(o,dt){
+  if(o.aw){o.ph+=dt*.8*o.env;let p='';for(let x=10;x<=190;x+=2)p+=x+','+(35-20*Math.sin(2*Math.PI*((x-10)/90-o.ph))).toFixed(1)+' ';o.aw.setAttribute('points',p)}
+  if(o.as){const k=1+o.env*.17*Math.sin(2*Math.PI*1.4*o.t),X=x=>(12+(x-12)*k).toFixed(1);let d='M12 38 H'+X(24);for(let i=0;i<8;i++)d+=' L'+X(30+i*9)+' '+(i%2?52:24);d+=' L'+X(106)+' 38 H'+X(118);o.as.setAttribute('d',d);o.ab.setAttribute('x',(12+106*k).toFixed(1))}
+  if(o.ap){o.ap.setAttribute('transform','rotate('+(36*o.env*(1-Math.cos(2*Math.PI*.9*o.t))).toFixed(2)+' 100 6)')}}
+function loop(now){const dt=Math.min(.05,(now-lt)/1000||0);lt=now;let busy=false;
+  st.forEach(o=>{o.env=Math.max(0,Math.min(1,o.env+(o.on?1:-1)*dt*4));if(o.on||o.env>0){o.t+=dt;busy=true;render(o,dt)}});
+  if(busy)requestAnimationFrame(loop);else run=false}
+const kick=()=>{if(!run){run=true;lt=performance.now();requestAnimationFrame(loop)}};
+st.forEach(o=>{['pointerenter','focus'].forEach(n=>o.c.addEventListener(n,()=>{o.on=true;kick()}));['pointerleave','blur'].forEach(n=>o.c.addEventListener(n,()=>{o.on=false;kick()}))})})();
+document.querySelectorAll('#mode button').forEach(x=>x.onclick=()=>{force=x.dataset.m==='auto'?null:x.dataset.m;applyMode();window.scrollTo(0,0)});applyMode();
+base.spring=spring.T(D.spring);base.pend=pend.T(D.pend);resetHist();setTab('spring',true);renderIntro();{const h0=location.hash.slice(1);setTab(NAMES[h0]?h0:'home',true)}requestAnimationFrame(frame);
+</script>
+</body>
+</html>
