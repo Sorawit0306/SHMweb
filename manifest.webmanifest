@@ -1,0 +1,26 @@
+{
+ "id": "./",
+ "name": "การเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย (SHM)",
+ "short_name": "SHM",
+ "description": "แบบจำลองการเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย ใช้ได้โดยไม่ต้องต่อเน็ต",
+ "lang": "th",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#14161a",
+ "theme_color": "#14161a",
+ "icons": [
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
